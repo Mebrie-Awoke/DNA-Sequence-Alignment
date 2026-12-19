@@ -25,8 +25,11 @@ DNA-Sequence-Alignment/
 3. Calculates an alignment score and percentage identity for each pair.
 4. Saves a summary as CSV and the complete alignments as a text file.
 
-With 8 sequences, the program performs 8 × 7 / 2 = **28 pairwise alignments**.
-This is pairwise alignment, not a single multiple-sequence alignment.
+Dataset inspection found **8 sequences**, ranging from **66 to 156 bases**.
+The program performs 8 × 7 / 2 = **28 pairwise alignments**. The two Teff
+sequences `Teff_Kuncho` and `Teff_Magna` have the highest score in this run:
+144, with 98.0% identity under the scoring scheme below. This is pairwise
+alignment, not a single multiple-sequence alignment.
 
 ## Scoring
 
