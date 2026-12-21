@@ -96,8 +96,8 @@ python main.py
 
 The program creates:
 
-- `results/alignment_summary.csv`: sequence pairs, scores, and percentage identity.
-- `results/pairwise_alignments.txt`: aligned sequence strings and their scores.
+- `results/needleman_wunsch_summary.csv`: sequence pairs, scores, and percentage identity.
+- `results/needleman_wunsch_alignments.txt`: aligned sequence strings and their scores.
 
 ## Run tests
 
@@ -157,9 +157,9 @@ Both algorithms use the same simple scoring scheme (+1 match, -1 mismatch,
 as if they measured the same objective. Needleman–Wunsch scores complete
 sequence alignments; Smith–Waterman scores the best local region.
 
-Running `python main.py` now generates four files:
+Running `python main.py` generates five result files:
 
-- `results/alignment_summary.csv` and `results/pairwise_alignments.txt`:
+- `results/needleman_wunsch_summary.csv` and `results/needleman_wunsch_alignments.txt`:
   original Needleman–Wunsch global results.
 - `results/smith_waterman_summary.csv` and
   `results/smith_waterman_alignments.txt`: Smith–Waterman local results.
@@ -171,7 +171,7 @@ the number of columns in the returned alignment, including gap columns. This
 makes it easier to interpret identity percentages: a 100% local identity over
 a short region does not mean the complete sequences are identical.
 
-The original global alignment function and its output format remain unchanged.
+The global and local output files use consistent algorithm-specific prefixes.
 Both algorithms perform 28 pairwise comparisons on the supplied eight-sequence
 dataset. Each full dynamic-programming matrix requires O(m × n) time and space
 for sequences of lengths *m* and *n*.
