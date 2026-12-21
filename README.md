@@ -295,7 +295,9 @@ DNA-Sequence-Alignment/
 │   ├── smith_waterman_summary.csv
 │   ├── smith_waterman_alignments.txt
 │   ├── algorithm_comparison.csv
-│   └── alignment_comparison_visualization.png
+│   ├── alignment_comparison_visualization.png
+│   ├── execution-results.png
+│   └── unit-tests.png
 ├── main.py
 ├── visualize_results.py
 ├── requirements.txt
@@ -405,3 +407,19 @@ For (k) input sequences, there are (k(k-1)/2) unique pairs. The program runs eac
 2. Smith, T. F., & Waterman, M. S. (1981). Identification of common molecular subsequences. *Journal of Molecular Biology, 147*(1), 195–197. https://doi.org/10.1016/0022-2836(81)90087-5
 3. National Center for Biotechnology Information. *Biological Sequence Analysis: Pairwise Alignment and Dynamic Programming.* https://www.ncbi.nlm.nih.gov/books/NBK550342/
 4. European Bioinformatics Institute. *Pairwise sequence alignment.* https://www.ebi.ac.uk/training/online/courses/guide-to-sequence-analysis-tools/sequence-alignment/pairwise-sequence-alignment/
+
+## 15. Execution Evidence
+
+The following screenshots provide evidence that the program runs successfully and that the automated tests pass.
+
+### Successful execution
+
+This screenshot shows the program loading the DNA dataset, running both alignment algorithms, and generating the result files.
+
+![Successful project execution](results/execution-results.png)
+
+### Unit test results
+
+This screenshot shows the unit test suite completing successfully, with all 18 tests passing.
+
+![Unit test results](results/unit-tests.png)
