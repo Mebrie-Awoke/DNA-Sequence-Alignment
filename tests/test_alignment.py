@@ -168,8 +168,6 @@ class TestSmithWaterman(unittest.TestCase):
             self.assertIn(aligned2.replace("-", ""), sequences[result["sequence_2"]])
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 class TestResultGeneration(unittest.TestCase):
     def test_comparison_csv_contains_metrics_and_alignment_lengths(self):
