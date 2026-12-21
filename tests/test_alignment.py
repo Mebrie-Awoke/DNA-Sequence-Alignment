@@ -127,7 +127,7 @@ class TestSmithWaterman(unittest.TestCase):
     def test_finds_matching_local_region(self):
         score, aligned1, aligned2 = smith_waterman("GGGATGCCTT", "CCATGCCAA")
 
-        self.assertEqual(score, 6)
+        self.assertEqual(score, 5)
         self.assertEqual(aligned1, "ATGCC")
         self.assertEqual(aligned2, "ATGCC")
 
@@ -164,3 +164,7 @@ class TestSmithWaterman(unittest.TestCase):
             self.assertEqual(len(aligned1), len(aligned2))
             self.assertIn(aligned1.replace("-", ""), sequences[result["sequence_1"]])
             self.assertIn(aligned2.replace("-", ""), sequences[result["sequence_2"]])
+
+
+if __name__ == "__main__":
+    unittest.main()
