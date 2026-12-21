@@ -114,7 +114,7 @@ F(i,j-1)+gap
 \end{cases}
 ]
 
-Here, (s(a_i,b_j)) is the match score when the bases are equal and the mismatch score otherwise.
+Here, $s(a_i,b_j)$ is the match score when the bases are equal and the mismatch score otherwise.
 
 **Step 3 — Traceback.** Start at the bottom-right cell and move diagonally, up, or left according to the score that produced the current cell. These moves determine whether to align two bases or insert a gap. Continue until both sequences have been consumed.
 
