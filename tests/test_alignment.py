@@ -122,7 +122,6 @@ if __name__ == "__main__":
     unittest.main()
 
 
-
 class TestSmithWaterman(unittest.TestCase):
     def test_finds_matching_local_region(self):
         score, aligned1, aligned2 = smith_waterman("GGGATGCCTT", "CCATGCCAA")
