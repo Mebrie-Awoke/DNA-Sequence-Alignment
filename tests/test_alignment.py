@@ -1,5 +1,3 @@
-"""Unit tests for the DNA sequence alignment project."""
-
 import unittest
 from pathlib import Path
 
