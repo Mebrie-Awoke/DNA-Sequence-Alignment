@@ -156,8 +156,10 @@ def create_visualization():
                     color=text_color,
                 )
 
+    # Attach the shared 0–100% identity scale to the first heatmap only.
+    # This keeps the colorbar clear of the second heatmap and its labels.
     colorbar = figure.colorbar(
-        image, ax=axes[:2], fraction=0.035, pad=0.025, shrink=0.82
+        image, ax=axes[0], fraction=0.046, pad=0.04, shrink=0.82
     )
     colorbar.set_label("Sequence identity (%)", rotation=90, labelpad=10)
 
