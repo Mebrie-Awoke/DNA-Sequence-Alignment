@@ -16,8 +16,8 @@ RESULTS_DIR = ROOT / "results"
 SUMMARY_FIELDS = ["sequence_1", "sequence_2", "score", "identity_percent"]
 
 
-def save_results(results, prefix):
-    """Save a CSV summary and detailed alignments for one algorithm."""
+def save_results(results, prefix, alignment_filename=None):
+    """Save a CSV summary and readable detailed alignments."""
     summary_file = RESULTS_DIR / f"{prefix}_summary.csv"
     with summary_file.open("w", newline="", encoding="utf-8") as output:
         writer = csv.DictWriter(output, fieldnames=SUMMARY_FIELDS)
@@ -26,16 +26,18 @@ def save_results(results, prefix):
             {key: result[key] for key in SUMMARY_FIELDS} for result in results
         )
 
-    alignment_file = RESULTS_DIR / f"{prefix}_alignments.txt"
+    filename = alignment_filename or f"{prefix}_alignments.txt"
+    alignment_file = RESULTS_DIR / filename
+
     with alignment_file.open("w", encoding="utf-8") as output:
         for result in results:
             output.write(
-                f"{result['sequence_1']} vs {result['sequence_2']}\\n"
+                f"{result['sequence_1']} vs {result['sequence_2']}\n"
                 f"Score: {result['score']} | "
-                f"Identity: {result['identity_percent']}%\\n"
-                f"{result['aligned_1']}\\n"
-                f"{result['aligned_2']}\\n"
-                f"{'-' * 60}\\n"
+                f"Identity: {result['identity_percent']}%\n"
+                f"{result['aligned_1']}\n"
+                f"{result['aligned_2']}\n"
+                f"{'-' * 60}\n"
             )
 
     return summary_file, alignment_file
@@ -48,7 +50,9 @@ def main():
     global_results = pairwise_alignments(sequences)
     local_results = pairwise_local_alignments(sequences)
 
-    global_files = save_results(global_results, "alignment")
+    global_files = save_results(
+        global_results, "alignment", "pairwise_alignments.txt"
+    )
     local_files = save_results(local_results, "smith_waterman")
 
     print(f"Sequences loaded: {len(sequences)}")
