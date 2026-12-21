@@ -164,6 +164,13 @@ Running `python main.py` now generates four files:
 - `results/smith_waterman_summary.csv` and
   `results/smith_waterman_alignments.txt`: Smith–Waterman local results.
 
+The program also creates `results/algorithm_comparison.csv`, which places
+both algorithms' scores and identity percentages side by side for each sequence
+pair. It includes the aligned length for each algorithm. Alignment length is
+the number of columns in the returned alignment, including gap columns. This
+makes it easier to interpret identity percentages: a 100% local identity over
+a short region does not mean the complete sequences are identical.
+
 The original global alignment function and its output format remain unchanged.
 Both algorithms perform 28 pairwise comparisons on the supplied eight-sequence
 dataset. Each full dynamic-programming matrix requires O(m × n) time and space
