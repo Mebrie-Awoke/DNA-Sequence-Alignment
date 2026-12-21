@@ -124,7 +124,6 @@ def create_visualization():
         "cmap": "YlGnBu",
         "vmin": 0,
         "vmax": 100,
-        "square": True,
     }
     heatmap_data = [
         (axes[0], global_matrix, "Needleman–Wunsch\nGlobal identity (%)"),
@@ -133,6 +132,7 @@ def create_visualization():
 
     for axis, matrix, title in heatmap_data:
         image = axis.imshow(matrix, **heatmap_settings)
+        axis.set_aspect("equal")
         axis.set_title(title, fontweight="bold", pad=12)
         axis.set_xticks(range(len(labels)), labels=labels, rotation=45, ha="right")
         axis.set_yticks(range(len(labels)), labels=labels)
