@@ -1,6 +1,6 @@
 # DNA Sequence Alignment
 
-A simple Python implementation of **global DNA sequence alignment** using the
+A Python implementation of **global DNA sequence alignment** using the
 Needleman–Wunsch dynamic programming algorithm. The project uses the crop DNA
 sequences supplied for the assignment and implements the alignment algorithm
 from scratch.
@@ -13,7 +13,9 @@ DNA-Sequence-Alignment/
 │   └── crops_dna_sequence.fasta
 ├── src/
 │   └── sequence_alignment.py
-├── results/                  # Created when the program runs
+├── tests/
+│   └── test_alignment.py
+├── results/                  # Generated when the program runs
 ├── main.py
 └── README.md
 ```
@@ -25,13 +27,11 @@ DNA-Sequence-Alignment/
 3. Calculates an alignment score and percentage identity for each pair.
 4. Saves a summary as CSV and the complete alignments as a text file.
 
-Dataset inspection found **8 sequences**, ranging from **66 to 156 bases**.
-The program performs 8 × 7 / 2 = **28 pairwise alignments**. The two Teff
-sequences `Teff_Kuncho` and `Teff_Magna` have the highest score in this run:
-144, with 98.0% identity under the scoring scheme below. This is pairwise
-alignment, not a single multiple-sequence alignment.
+The dataset contains **8 sequences**, ranging from **66 to 156 bases**.
+The program performs 8 × 7 / 2 = **28 unique pairwise alignments**. This is
+pairwise alignment, not a single multiple-sequence alignment.
 
-## Scoring
+## Algorithm and scoring
 
 The initial scoring scheme is intentionally simple:
 
@@ -41,12 +41,52 @@ The initial scoring scheme is intentionally simple:
 | Mismatching bases | -1 |
 | Gap | -1 |
 
-For each matrix cell, the algorithm chooses the maximum of diagonal
-(match/mismatch), above (gap), and left (gap) scores. Traceback reconstructs
-one optimal global alignment. If multiple alignments have the same score,
-the implementation chooses diagonal first, then up, then left.
+For each cell in the dynamic programming matrix, the algorithm selects the
+maximum of three possibilities:
 
-## Run
+- Diagonal: previous diagonal score plus the match or mismatch score.
+- Up: previous row score plus the gap penalty.
+- Left: previous column score plus the gap penalty.
+
+The first row and first column are initialized with cumulative gap penalties.
+Traceback starts at the bottom-right cell and reconstructs an optimal global
+alignment. If multiple paths have the same score, this implementation chooses
+diagonal first, then up, then left.
+
+## Results and interpretation
+
+The program completed all **28 pairwise comparisons** and generated the CSV
+summary and text alignments.
+
+| Sequence pair | Alignment score | Identity |
+|---|---:|---:|
+| Teff_Kuncho – Teff_Magna | 144 | 98.00% |
+| Teff_Kuncho – Finger_Millet/Dagussa | 114 | 88.00% |
+| Teff_Magna – Finger_Millet/Dagussa | 114 | 88.00% |
+| Teff_Kuncho – Sorghum | 108 | 83.75% |
+| Teff_Kuncho – Barley | 106 | 84.87% |
+
+The highest identity was between **Teff_Kuncho and Teff_Magna (98.00%)**,
+indicating that these two supplied sequences are highly similar under this
+alignment and identity definition.
+
+The lowest identity was between **Coffee and Teff_new_species (37.91%)**, with
+an alignment score of -37. The next-lowest identities involved Teff_new_species
+as well: Enset (39.60%) and Sorghum (41.03%). These results show lower sequence
+similarity in the selected pairwise comparisons. They do not, by themselves,
+establish evolutionary relationships or prove that two plants are biologically
+unrelated. The shorter length of Teff_new_species (66 bases) is also important
+when interpreting these comparisons.
+
+**Percentage identity** is calculated as the number of matching positions
+where both aligned characters are bases, divided by the total alignment length
+including gap columns, then multiplied by 100. It is therefore a descriptive
+measure for the alignment produced by this scoring scheme, not a complete
+measure of biological relatedness. A negative alignment score means that
+mismatch and gap penalties outweigh the match rewards under the chosen
+parameters.
+
+## Run the program
 
 Requires Python 3.8 or later. No third-party packages are needed.
 
@@ -57,7 +97,20 @@ python main.py
 The program creates:
 
 - `results/alignment_summary.csv`: sequence pairs, scores, and percentage identity.
-- `results/pairwise_alignments.txt`: the aligned sequence strings and their scores.
+- `results/pairwise_alignments.txt`: aligned sequence strings and their scores.
+
+## Run tests
+
+Run the unit tests from the project root:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The test suite contains 8 tests covering identical sequences, mismatches, gaps,
+empty sequences, custom scoring, pairwise comparison counts, identity
+calculation, and reading the supplied FASTA dataset. All 8 tests passed in the
+local verification run.
 
 ## Algorithm complexity
 
@@ -66,12 +119,12 @@ and **O(m × n) space** with the full scoring matrix used for traceback.
 
 ## Scope and limitations
 
-The algorithm finds an optimal **global** alignment for the selected scoring
-scheme; this does not automatically mean it is the biologically best
-interpretation. The provided sequences may differ in length and biological
-context, so results should be interpreted carefully. Percentage identity here
-is the number of matching non-gap base pairs divided by the total alignment
-length, including gap columns.
+This implementation performs **global alignment**, which attempts to align the
+entire length of both sequences. It does not implement local alignment or
+multiple-sequence alignment. The scoring parameters are simple and are not
+calibrated for a particular gene or biological question. The supplied sequences
+may differ in length and biological context, so results should be interpreted
+carefully.
 
-The core alignment is implemented directly in Python. No external sequence
-alignment package is used.
+The core alignment algorithm is implemented directly in Python. No external
+sequence-alignment package is used.
