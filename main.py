@@ -103,9 +103,7 @@ def main():
     global_results = pairwise_alignments(sequences)
     local_results = pairwise_local_alignments(sequences)
 
-    global_files = save_results(
-        global_results, "alignment", alignment_filename="pairwise_alignments.txt"
-    )
+    global_files = save_results(global_results, "needleman_wunsch")
     local_files = save_results(local_results, "smith_waterman")
     comparison_file = save_comparison(global_results, local_results)
 
