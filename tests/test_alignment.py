@@ -67,6 +67,39 @@ class TestPairwiseAlignments(unittest.TestCase):
         self.assertEqual(len(results), 1)
         self.assertEqual(results[0]["identity_percent"], 100.0)
 
+    def test_alignment_integrity_for_supplied_dataset(self):
+        fasta_path = (
+            Path(__file__).resolve().parents[1]
+            / "Data"
+            / "crops_dna_sequence.fasta"
+        )
+
+        sequences = read_fasta(fasta_path)
+        results = pairwise_alignments(sequences)
+
+        for result in results:
+            aligned1 = result["aligned_1"]
+            aligned2 = result["aligned_2"]
+
+            self.assertEqual(len(aligned1), len(aligned2))
+
+            self.assertEqual(
+                aligned1.replace("-", ""),
+                sequences[result["sequence_1"]],
+            )
+            self.assertEqual(
+                aligned2.replace("-", ""),
+                sequences[result["sequence_2"]],
+            )
+
+            calculated_score = sum(
+                -1 if "-" in (a, b)
+                else 1 if a == b
+                else -1
+                for a, b in zip(aligned1, aligned2)
+            )
+
+            self.assertEqual(calculated_score, result["score"])
 
 class TestFastaReader(unittest.TestCase):
     def test_read_supplied_dataset(self):
