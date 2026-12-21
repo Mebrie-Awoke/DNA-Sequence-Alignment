@@ -107,10 +107,9 @@ Run the unit tests from the project root:
 python -m unittest discover -s tests -v
 ```
 
-The test suite contains 8 tests covering identical sequences, mismatches, gaps,
-empty sequences, custom scoring, pairwise comparison counts, identity
-calculation, and reading the supplied FASTA dataset. All 8 tests passed in the
-local verification run.
+The test suite covers global alignment, local alignment, alignment integrity,
+pairwise comparison counts, and reading the supplied FASTA dataset. Run the
+command above to verify all tests in your environment.
 
 ## Algorithm complexity
 
@@ -119,12 +118,11 @@ and **O(m × n) space** with the full scoring matrix used for traceback.
 
 ## Scope and limitations
 
-This implementation performs **global alignment**, which attempts to align the
-entire length of both sequences. It does not implement local alignment or
-multiple-sequence alignment. The scoring parameters are simple and are not
-calibrated for a particular gene or biological question. The supplied sequences
-may differ in length and biological context, so results should be interpreted
-carefully.
+The project implements **global alignment** with Needleman–Wunsch and **local
+alignment** with Smith–Waterman. It does not implement multiple-sequence
+alignment. The scoring parameters are simple and are not calibrated for a
+particular gene or biological question. The supplied sequences may differ in
+length and biological context, so results should be interpreted carefully.
 
 The core alignment algorithm is implemented directly in Python. No external
 sequence-alignment package is used.
