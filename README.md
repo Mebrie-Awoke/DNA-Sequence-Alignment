@@ -38,15 +38,15 @@ It contains **8 crop DNA sequences**, with lengths ranging from **66 to 156 base
 
 For (n) sequences, the number of unique pairwise comparisons is:
 
-[
+$$
 \frac{n(n-1)}{2}
-]
+$$
 
 For this dataset:
 
-[
+$$
 \frac{8(8-1)}{2}=28
-]
+$$
 
 Therefore, each algorithm performs **28 pairwise alignments**, giving 56 alignments across both methods. This is pairwise alignment, not multiple-sequence alignment.
 
@@ -90,13 +90,13 @@ These are simple educational scoring values. They can be changed through the alg
 
 **Purpose:** Align the two complete sequences from beginning to end.
 
-The algorithm creates a score matrix (F) with dimensions ((m+1)\times(n+1)), where (m) and (n) are the lengths of the input sequences.
+The algorithm creates a score matrix $F$ with dimensions $(m+1)\times(n+1)$, where $m$ and $n$ are the lengths of the input sequences.
 
 **Step 1 — Initialize the matrix.** The first row and first column represent aligning bases against gaps. They are initialized using cumulative gap penalties:
 
-[
+$$
 F(i,0)=i\times gap,\qquad F(0,j)=j\times gap
-]
+$$
 
 **Step 2 — Fill the matrix.** For each cell, calculate three possible scores:
 
@@ -106,13 +106,13 @@ F(i,0)=i\times gap,\qquad F(0,j)=j\times gap
 
 Choose the highest score:
 
-[
+$$
 F(i,j)=\max\begin{cases}
 F(i-1,j-1)+s(a_i,b_j)\\
 F(i-1,j)+gap\\
 F(i,j-1)+gap
 \end{cases}
-]
+$$
 
 Here, $s(a_i,b_j)$ is the match score when the bases are equal and the mismatch score otherwise.
 
@@ -126,14 +126,14 @@ The bottom-right cell contains the optimal global alignment score.
 
 Smith–Waterman uses a similar score matrix, but initializes its first row and column to zero and includes zero as an option in every recurrence:
 
-[
+$$
 H(i,j)=\max\begin{cases}
 0\\
 H(i-1,j-1)+s(a_i,b_j)\\
 H(i-1,j)+gap\\
 H(i,j-1)+gap
 \end{cases}
-]
+$$
 
 The zero option is important: it prevents a negative-scoring region from reducing the score of a promising local match.
 
@@ -214,12 +214,12 @@ The project reports three main measurements.
 
 **Percentage identity** measures the proportion of alignment columns containing the same base in both sequences:
 
-[
+$$
 Identity(\%)=
 \frac{\text{number of matching base-to-base columns}}
 {\text{total number of alignment columns}}
 \times100
-]
+$$
 
 The denominator includes gap columns. Columns containing a gap do not count as matches.
 
