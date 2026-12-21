@@ -23,8 +23,6 @@ COMPARISON_FIELDS = [
     "smith_waterman_identity_percent",
     "needleman_wunsch_alignment_length",
     "smith_waterman_alignment_length",
-    "score_difference_nw_minus_sw",
-    "identity_difference_nw_minus_sw",
 ]
 
 
@@ -67,24 +65,16 @@ def save_comparison(global_results, local_results):
         if pair_global != pair_local:
             raise ValueError("The algorithms returned results in different pair orders.")
 
-        global_score = global_result["score"]
-        local_score = local_result["score"]
-        global_identity = global_result["identity_percent"]
-        local_identity = local_result["identity_percent"]
 
         comparison_rows.append({
             "sequence_1": pair_global[0],
             "sequence_2": pair_global[1],
-            "needleman_wunsch_score": global_score,
-            "smith_waterman_score": local_score,
-            "needleman_wunsch_identity_percent": global_identity,
-            "smith_waterman_identity_percent": local_identity,
+            "needleman_wunsch_score": global_result["score"],
+            "smith_waterman_score": local_result["score"],
+            "needleman_wunsch_identity_percent": global_result["identity_percent"],
+            "smith_waterman_identity_percent": local_result["identity_percent"],
             "needleman_wunsch_alignment_length": len(global_result["aligned_1"]),
             "smith_waterman_alignment_length": len(local_result["aligned_1"]),
-            "score_difference_nw_minus_sw": global_score - local_score,
-            "identity_difference_nw_minus_sw": round(
-                global_identity - local_identity, 2
-            ),
         })
 
     comparison_file = RESULTS_DIR / "algorithm_comparison.csv"
