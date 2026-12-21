@@ -4,7 +4,9 @@ from pathlib import Path
 from src.sequence_alignment import (
     needleman_wunsch,
     pairwise_alignments,
+    pairwise_local_alignments,
     read_fasta,
+    smith_waterman,
 )
 
 
@@ -118,3 +120,47 @@ class TestFastaReader(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+class TestSmithWaterman(unittest.TestCase):
+    def test_finds_matching_local_region(self):
+        score, aligned1, aligned2 = smith_waterman("GGGATGCCTT", "CCATGCCAA")
+
+        self.assertEqual(score, 6)
+        self.assertEqual(aligned1, "ATGCC")
+        self.assertEqual(aligned2, "ATGCC")
+
+    def test_no_positive_match_returns_empty_alignment(self):
+        score, aligned1, aligned2 = smith_waterman("AAAA", "TTTT")
+
+        self.assertEqual(score, 0)
+        self.assertEqual(aligned1, "")
+        self.assertEqual(aligned2, "")
+
+    def test_local_alignment_preserves_order_and_equal_lengths(self):
+        score, aligned1, aligned2 = smith_waterman("GGATGCC", "TTATGCA")
+
+        self.assertGreater(score, 0)
+        self.assertEqual(len(aligned1), len(aligned2))
+        self.assertIn(aligned1.replace("-", ""), "GGATGCC")
+        self.assertIn(aligned2.replace("-", ""), "TTATGCA")
+
+    def test_pairwise_local_comparison_count(self):
+        sequences = {"A": "ATGC", "B": "ATCC", "C": "TTGC"}
+        self.assertEqual(len(pairwise_local_alignments(sequences)), 3)
+
+    def test_supplied_dataset_local_alignment_integrity(self):
+        fasta_path = (
+            Path(__file__).resolve().parents[1]
+            / "Data"
+            / "crops_dna_sequence.fasta"
+        )
+        sequences = read_fasta(fasta_path)
+
+        for result in pairwise_local_alignments(sequences):
+            aligned1 = result["aligned_1"]
+            aligned2 = result["aligned_2"]
+            self.assertEqual(len(aligned1), len(aligned2))
+            self.assertIn(aligned1.replace("-", ""), sequences[result["sequence_1"]])
+            self.assertIn(aligned2.replace("-", ""), sequences[result["sequence_2"]])
