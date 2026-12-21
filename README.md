@@ -296,8 +296,8 @@ DNA-Sequence-Alignment/
 │   ├── smith_waterman_alignments.txt
 │   ├── algorithm_comparison.csv
 │   ├── alignment_comparison_visualization.png
-│   ├── execution-results.png
-│   └── unit-tests.png
+│   ├── execution-result.png
+│   └── unit_test.png
 ├── main.py
 ├── visualize_results.py
 ├── requirements.txt
@@ -416,10 +416,10 @@ The following screenshots provide evidence that the program runs successfully an
 
 This screenshot shows the program loading the DNA dataset, running both alignment algorithms, and generating the result files.
 
-![Successful project execution](results/execution-results.png)
+![Successful project execution](results/execution-result.png)
 
 ### Unit test results
 
 This screenshot shows the unit test suite completing successfully, with all 18 tests passing.
 
-![Unit test results](results/unit-tests.png)
+![Unit test results](results/unit_test.png)
