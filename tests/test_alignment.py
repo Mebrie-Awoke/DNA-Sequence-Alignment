@@ -1,5 +1,10 @@
+import csv
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
+
+from main import save_comparison, save_results
 
 from src.sequence_alignment import (
     needleman_wunsch,
@@ -118,8 +123,6 @@ class TestFastaReader(unittest.TestCase):
         self.assertIn("Teff_Magna", sequences)
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 class TestSmithWaterman(unittest.TestCase):
@@ -167,3 +170,64 @@ class TestSmithWaterman(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TestResultGeneration(unittest.TestCase):
+    def test_comparison_csv_contains_metrics_and_alignment_lengths(self):
+        global_results = [{
+            "sequence_1": "A", "sequence_2": "B", "score": 3,
+            "identity_percent": 75.0, "aligned_1": "AT-G", "aligned_2": "ATCG",
+        }]
+        local_results = [{
+            "sequence_1": "A", "sequence_2": "B", "score": 2,
+            "identity_percent": 100.0, "aligned_1": "AT", "aligned_2": "AT",
+        }]
+        with tempfile.TemporaryDirectory() as directory:
+            with patch("main.RESULTS_DIR", Path(directory)):
+                output_path = save_comparison(global_results, local_results)
+                with output_path.open(newline="", encoding="utf-8") as source:
+                    rows = list(csv.DictReader(source))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["needleman_wunsch_alignment_length"], "4")
+        self.assertEqual(rows[0]["smith_waterman_alignment_length"], "2")
+        self.assertEqual(rows[0]["needleman_wunsch_score"], "3")
+        self.assertEqual(rows[0]["smith_waterman_score"], "2")
+        self.assertNotIn("score_difference_nw_minus_sw", rows[0])
+        self.assertNotIn("identity_difference_nw_minus_sw", rows[0])
+
+    def test_comparison_rejects_different_result_counts(self):
+        with self.assertRaises(ValueError):
+            save_comparison([{}], [])
+
+    def test_comparison_rejects_mismatched_pair_order(self):
+        global_results = [{
+            "sequence_1": "A", "sequence_2": "B", "score": 1,
+            "identity_percent": 50.0, "aligned_1": "A", "aligned_2": "B",
+        }]
+        local_results = [{
+            "sequence_1": "B", "sequence_2": "A", "score": 1,
+            "identity_percent": 50.0, "aligned_1": "B", "aligned_2": "A",
+        }]
+        with tempfile.TemporaryDirectory() as directory:
+            with patch("main.RESULTS_DIR", Path(directory)):
+                with self.assertRaises(ValueError):
+                    save_comparison(global_results, local_results)
+
+    def test_save_results_writes_summary_and_alignment(self):
+        results = [{
+            "sequence_1": "A", "sequence_2": "B", "score": 2,
+            "identity_percent": 100.0, "aligned_1": "AT", "aligned_2": "AT",
+        }]
+        with tempfile.TemporaryDirectory() as directory:
+            with patch("main.RESULTS_DIR", Path(directory)):
+                summary_path, alignment_path = save_results(results, "test")
+                with summary_path.open(newline="", encoding="utf-8") as source:
+                    rows = list(csv.DictReader(source))
+                alignment_text = alignment_path.read_text(encoding="utf-8")
+        self.assertEqual(len(rows), 1)
+        self.assertIn("A vs B", alignment_text)
+        self.assertIn("AT", alignment_text)
+
+
+if __name__ == "__main__":
+    unittest.main()
+
