@@ -140,3 +140,33 @@ sequence-alignment package is used.
    https://www.ncbi.nlm.nih.gov/books/NBK550342/
 3. European Bioinformatics Institute. *Pairwise sequence alignment.*
    https://www.ebi.ac.uk/training/online/courses/guide-to-sequence-analysis-tools/sequence-alignment/pairwise-sequence-alignment/
+
+
+## Bonus: Local alignment with Smith–Waterman
+
+The project also implements **Smith–Waterman** from scratch as a local
+alignment method. Unlike Needleman–Wunsch, which aligns both complete
+sequences, Smith–Waterman identifies the highest-scoring matching region
+between two sequences.
+
+The key dynamic-programming difference is that each Smith–Waterman cell
+takes the maximum of zero, diagonal, up, and left. The zero option allows a
+poor-scoring region to be abandoned and a new local region to begin. Traceback
+starts at the highest-scoring cell and stops when it reaches a zero-valued cell.
+
+Both algorithms use the same simple scoring scheme (+1 match, -1 mismatch,
+-1 gap), but their scores have different meanings and should not be compared
+as if they measured the same objective. Needleman–Wunsch scores complete
+sequence alignments; Smith–Waterman scores the best local region.
+
+Running `python main.py` now generates four files:
+
+- `results/alignment_summary.csv` and `results/pairwise_alignments.txt`:
+  original Needleman–Wunsch global results.
+- `results/smith_waterman_summary.csv` and
+  `results/smith_waterman_alignments.txt`: Smith–Waterman local results.
+
+The original global alignment function and its output format remain unchanged.
+Both algorithms perform 28 pairwise comparisons on the supplied eight-sequence
+dataset. Each full dynamic-programming matrix requires O(m × n) time and space
+for sequences of lengths *m* and *n*.
