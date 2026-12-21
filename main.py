@@ -1,48 +1,62 @@
-"""Run pairwise global alignment for the supplied crop DNA sequences."""
+"""Run global and local pairwise alignment for the supplied crop DNA sequences."""
 
 import csv
 from pathlib import Path
 
-from src.sequence_alignment import pairwise_alignments, read_fasta
+from src.sequence_alignment import (
+    pairwise_alignments,
+    pairwise_local_alignments,
+    read_fasta,
+)
 
 
 ROOT = Path(__file__).resolve().parent
 FASTA_FILE = ROOT / "Data" / "crops_dna_sequence.fasta"
 RESULTS_DIR = ROOT / "results"
+SUMMARY_FIELDS = ["sequence_1", "sequence_2", "score", "identity_percent"]
+
+
+def save_results(results, prefix):
+    """Save a CSV summary and detailed alignments for one algorithm."""
+    summary_file = RESULTS_DIR / f"{prefix}_summary.csv"
+    with summary_file.open("w", newline="", encoding="utf-8") as output:
+        writer = csv.DictWriter(output, fieldnames=SUMMARY_FIELDS)
+        writer.writeheader()
+        writer.writerows(
+            {key: result[key] for key in SUMMARY_FIELDS} for result in results
+        )
+
+    alignment_file = RESULTS_DIR / f"{prefix}_alignments.txt"
+    with alignment_file.open("w", encoding="utf-8") as output:
+        for result in results:
+            output.write(
+                f"{result['sequence_1']} vs {result['sequence_2']}\\n"
+                f"Score: {result['score']} | "
+                f"Identity: {result['identity_percent']}%\\n"
+                f"{result['aligned_1']}\\n"
+                f"{result['aligned_2']}\\n"
+                f"{'-' * 60}\\n"
+            )
+
+    return summary_file, alignment_file
 
 
 def main():
     sequences = read_fasta(FASTA_FILE)
-    results = pairwise_alignments(sequences)
     RESULTS_DIR.mkdir(exist_ok=True)
 
-    summary_file = RESULTS_DIR / "alignment_summary.csv"
-    with summary_file.open("w", newline="", encoding="utf-8") as output:
-        fields = ["sequence_1", "sequence_2", "score", "identity_percent"]
-        writer = csv.DictWriter(output, fieldnames=fields)
-        writer.writeheader()
-        writer.writerows({key: result[key] for key in fields} for result in results)
+    global_results = pairwise_alignments(sequences)
+    local_results = pairwise_local_alignments(sequences)
 
-    alignment_file = RESULTS_DIR / "pairwise_alignments.txt"
-    with alignment_file.open("w", encoding="utf-8") as output:
-        for result in results:
-            output.write(
-                f"{result['sequence_1']} vs {result['sequence_2']}\n"
-                f"Score: {result['score']} | "
-                f"Identity: {result['identity_percent']}%\n"
-                f"{result['aligned_1']}\n"
-                f"{result['aligned_2']}\n"
-                f"{'-' * 60}\n"
-            )
+    global_files = save_results(global_results, "alignment")
+    local_files = save_results(local_results, "smith_waterman")
 
     print(f"Sequences loaded: {len(sequences)}")
-    print("Sequence lengths:")
-    for name, sequence in sequences.items():
-        print(f"  {name}: {len(sequence)} bases")
-
-    print(f"Pairwise comparisons: {len(results)}")
-    print(f"Summary saved to: {summary_file.relative_to(ROOT)}")
-    print(f"Alignments saved to: {alignment_file.relative_to(ROOT)}")
+    print(f"Pairwise comparisons per algorithm: {len(global_results)}")
+    print(f"Needleman-Wunsch summary: {global_files[0].relative_to(ROOT)}")
+    print(f"Needleman-Wunsch alignments: {global_files[1].relative_to(ROOT)}")
+    print(f"Smith-Waterman summary: {local_files[0].relative_to(ROOT)}")
+    print(f"Smith-Waterman alignments: {local_files[1].relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
