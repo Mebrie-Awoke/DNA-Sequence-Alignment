@@ -21,6 +21,8 @@ COMPARISON_FIELDS = [
     "smith_waterman_score",
     "needleman_wunsch_identity_percent",
     "smith_waterman_identity_percent",
+    "needleman_wunsch_alignment_length",
+    "smith_waterman_alignment_length",
     "score_difference_nw_minus_sw",
     "identity_difference_nw_minus_sw",
 ]
@@ -77,6 +79,8 @@ def save_comparison(global_results, local_results):
             "smith_waterman_score": local_score,
             "needleman_wunsch_identity_percent": global_identity,
             "smith_waterman_identity_percent": local_identity,
+            "needleman_wunsch_alignment_length": len(global_result["aligned_1"]),
+            "smith_waterman_alignment_length": len(local_result["aligned_1"]),
             "score_difference_nw_minus_sw": global_score - local_score,
             "identity_difference_nw_minus_sw": round(
                 global_identity - local_identity, 2
@@ -99,7 +103,9 @@ def main():
     global_results = pairwise_alignments(sequences)
     local_results = pairwise_local_alignments(sequences)
 
-    global_files = save_results(global_results, "needleman_wunsch")
+    global_files = save_results(
+        global_results, "alignment", alignment_filename="pairwise_alignments.txt"
+    )
     local_files = save_results(local_results, "smith_waterman")
     comparison_file = save_comparison(global_results, local_results)
 
