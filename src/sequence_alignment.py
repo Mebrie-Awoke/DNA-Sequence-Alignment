@@ -123,3 +123,72 @@ def pairwise_alignments(sequences, match=1, mismatch=-1, gap=-1):
         })
 
     return results
+
+
+
+def smith_waterman(seq1, seq2, match=1, mismatch=-1, gap=-1):
+    """Return the best local alignment score and aligned sequence regions."""
+    rows, cols = len(seq1) + 1, len(seq2) + 1
+    scores = [[0] * cols for _ in range(rows)]
+    best_score = 0
+    best_position = (0, 0)
+
+    for i in range(1, rows):
+        for j in range(1, cols):
+            substitution = match if seq1[i - 1] == seq2[j - 1] else mismatch
+            scores[i][j] = max(
+                0,
+                scores[i - 1][j - 1] + substitution,
+                scores[i - 1][j] + gap,
+                scores[i][j - 1] + gap,
+            )
+            if scores[i][j] > best_score:
+                best_score = scores[i][j]
+                best_position = (i, j)
+
+    aligned1, aligned2 = [], []
+    i, j = best_position
+
+    while i > 0 and j > 0 and scores[i][j] > 0:
+        substitution = match if seq1[i - 1] == seq2[j - 1] else mismatch
+
+        if scores[i][j] == scores[i - 1][j - 1] + substitution:
+            aligned1.append(seq1[i - 1])
+            aligned2.append(seq2[j - 1])
+            i -= 1
+            j -= 1
+        elif scores[i][j] == scores[i - 1][j] + gap:
+            aligned1.append(seq1[i - 1])
+            aligned2.append("-")
+            i -= 1
+        else:
+            aligned1.append("-")
+            aligned2.append(seq2[j - 1])
+            j -= 1
+
+    return best_score, "".join(reversed(aligned1)), "".join(reversed(aligned2))
+
+
+def pairwise_local_alignments(sequences, match=1, mismatch=-1, gap=-1):
+    """Run Smith-Waterman on every unique sequence pair."""
+    results = []
+
+    for (name1, seq1), (name2, seq2) in combinations(sequences.items(), 2):
+        score, aligned1, aligned2 = smith_waterman(
+            seq1, seq2, match=match, mismatch=mismatch, gap=gap
+        )
+        matches = sum(
+            a == b for a, b in zip(aligned1, aligned2) if a != "-" and b != "-"
+        )
+        identity = 100 * matches / len(aligned1) if aligned1 else 0.0
+
+        results.append({
+            "sequence_1": name1,
+            "sequence_2": name2,
+            "score": score,
+            "identity_percent": round(identity, 2),
+            "aligned_1": aligned1,
+            "aligned_2": aligned2,
+        })
+
+    return results
