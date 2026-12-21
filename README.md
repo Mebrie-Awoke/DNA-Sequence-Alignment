@@ -128,3 +128,15 @@ carefully.
 
 The core alignment algorithm is implemented directly in Python. No external
 sequence-alignment package is used.
+
+## References
+
+1. Needleman, S. B., & Wunsch, C. D. (1970). A general method applicable to the
+   search for similarities in the amino acid sequence of two proteins.
+   *Journal of Molecular Biology, 48*(3), 443–453.
+   https://doi.org/10.1016/0022-2836(70)90057-4
+2. National Center for Biotechnology Information. *Biological Sequence
+   Analysis: Pairwise Alignment and Dynamic Programming.*
+   https://www.ncbi.nlm.nih.gov/books/NBK550342/
+3. European Bioinformatics Institute. *Pairwise sequence alignment.*
+   https://www.ebi.ac.uk/training/online/courses/guide-to-sequence-analysis-tools/sequence-alignment/pairwise-sequence-alignment/
