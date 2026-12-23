@@ -14,7 +14,6 @@ from src.sequence_alignment import (
     smith_waterman,
 )
 
-
 class TestNeedlemanWunsch(unittest.TestCase):
     def test_identical_sequences(self):
         score, aligned1, aligned2 = needleman_wunsch("ATGC", "ATGC")

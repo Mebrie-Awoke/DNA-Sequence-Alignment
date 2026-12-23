@@ -26,7 +26,6 @@ REQUIRED_FIELDS = {
     "smith_waterman_alignment_length",
 }
 
-
 def load_comparison_data(file_path):
     """Load and validate pairwise comparison rows from the generated CSV."""
     with file_path.open("r", newline="", encoding="utf-8") as source:

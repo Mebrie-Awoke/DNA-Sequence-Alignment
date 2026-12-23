@@ -5,7 +5,6 @@ from itertools import combinations
 
 VALID_BASES = set("ACGTN")
 
-
 def read_fasta(file_path):
     """Read a FASTA file and return {sequence_name: DNA_sequence}."""
     sequences = {}

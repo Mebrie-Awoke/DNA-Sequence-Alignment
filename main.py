@@ -85,7 +85,6 @@ def save_comparison(global_results, local_results):
 
     return comparison_file
 
-
 def main():
     sequences = read_fasta(FASTA_FILE)
     RESULTS_DIR.mkdir(exist_ok=True)
