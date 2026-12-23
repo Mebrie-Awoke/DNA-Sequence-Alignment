@@ -23,7 +23,7 @@ The project objectives are to:
 2. Implement global alignment using the Needleman–Wunsch algorithm.
 3. Implement local alignment using the Smith–Waterman algorithm as an extension.
 4. Run both methods on every unique pair in the supplied dataset.
-5. calculate alignment scores, identity percentages, and alignment lengths.
+5. Calculate alignment scores, identity percentages, and alignment lengths.
 6. Save results in CSV and human-readable text formats.
 7. Visualize and interpret the differences between global and local alignment.
 8. Test the implementation, including alignment integrity and result generation.
@@ -36,7 +36,7 @@ The input dataset is provided at:
 
 It contains **8 crop DNA sequences**, with lengths ranging from **66 to 156 bases**. The collection includes Teff_Kuncho, Teff_Magna, Finger_Millet/Dagussa, Sorghum, Barley, Enset, Coffee, and Teff_new_species.
 
-For (n) sequences, the number of unique pairwise comparisons is:
+For \(n\) sequences, the number of unique pairwise comparisons is:
 
 $$
 \frac{n(n-1)}{2}
@@ -65,6 +65,8 @@ The FASTA reader:
 - converts bases to uppercase;
 - accepts the DNA symbols `A`, `C`, `G`, `T`, and `N` (unknown/ambiguous base);
 - rejects missing headers, duplicate sequence names, invalid characters, and empty sequences.
+
+The supplied dataset contains only `A`, `C`, `G`, and `T`. Although the reader accepts `N`, the current scoring functions treat it as an ordinary character: `N` aligned with `N` receives the match score, while `N` aligned with another symbol receives the mismatch score. The implementation does not apply ambiguity-aware nucleotide scoring.
 
 ## 4. Dynamic programming approach
 
@@ -231,6 +233,22 @@ The denominator includes gap columns. Columns containing a gap do not count as m
 
 The program processes the 8 supplied sequences and produces 28 global and 28 local pairwise alignments.
 
+
+### Overall experimental summary
+
+| Measure | Result |
+|---|---:|
+| DNA sequences processed | 8 |
+| Unique sequence pairs | 28 |
+| Needleman–Wunsch global alignments | 28 |
+| Smith–Waterman local alignments | 28 |
+| Total pairwise alignments | 56 |
+| Average global identity | 65.67% |
+| Average local identity | 78.27% |
+| Unit tests passed | 18/18 |
+
+The identity averages summarize the alignments produced by each method on this dataset. They describe different alignment objectives: global identity considers the complete pairwise alignment, while local identity describes only the selected high-scoring regions. The averages should therefore not be interpreted as evidence that one algorithm is universally more accurate or better.
+
 ### Example: Teff_Kuncho and Teff_Magna
 
 | Metric | Needleman–Wunsch | Smith–Waterman |
@@ -380,26 +398,27 @@ The current test suite contains **18 unit tests** covering FASTA reading, global
 
 ## 12. Complexity analysis
 
-Let (m) and (n) be the lengths of the two input sequences. Both algorithms fill a matrix containing ((m+1)(n+1)) cells. Each cell requires a constant number of score calculations.
+Let \(m\) and \(n\) be the lengths of the two input sequences. Both algorithms fill a matrix containing \((m+1)(n+1)\) cells. Each cell requires a constant number of score calculations.
 
 | Algorithm | Time complexity | Space complexity |
 |---|---|---|
-| Needleman–Wunsch | (O(mn)) | (O(mn)) |
-| Smith–Waterman | (O(mn)) | (O(mn)) |
+| Needleman–Wunsch | \(O(mn)\) | \(O(mn)\) |
+| Smith–Waterman | \(O(mn)\) | \(O(mn)\) |
 
 The full score matrix is retained because traceback needs it to reconstruct the alignment. The implementation prioritizes clarity and correctness over memory optimization.
 
-For (k) input sequences, there are (k(k-1)/2) unique pairs. The program runs each algorithm once per pair. The total work therefore depends on the lengths of all sequence pairs, not only on the number of sequences.
+For \(k\) input sequences, there are \(k(k-1)/2\) unique pairs. The program runs each algorithm once per pair. The total work therefore depends on the lengths of all sequence pairs, not only on the number of sequences.
 
 ## 13. Scope and limitations
 
 - The project performs pairwise alignment only; it does not perform multiple-sequence alignment.
 - The default scoring scheme is a simple educational model, not a biologically calibrated scoring matrix.
+- Ambiguous base `N` is accepted by the FASTA reader but is not given special ambiguity-aware treatment by the scoring functions. This does not affect the supplied dataset, which contains only `A`, `C`, `G`, and `T`.
 - The implementation uses a linear gap penalty. It does not model separate gap-opening and gap-extension costs.
 - Identity percentages depend on the scoring parameters and the alignment returned.
 - A local alignment may cover only a small part of the input sequences.
 - Alignment scores and identity percentages alone cannot establish evolutionary relationships, gene function, or biological significance.
-- The full dynamic-programming matrix requires (O(mn)) memory for each pair.
+- The full dynamic-programming matrix requires \(O(mn)\) memory for each pair.
 
 ## 14. References
 
